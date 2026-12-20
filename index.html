@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CameraFeel Pro Lite — Free Camera Shake & Game Feel Demo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Crect x='16' y='20' width='32' height='24' rx='5' fill='none' stroke='%23ec4899' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23f9a8d4'/%3E%3Cpath d='M8 12l8 4M56 12l-8 4M8 52l8-4M56 52l-8-4' stroke='%23fbbf24' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0a0e17;--panel:#111827;--panel2:#161f30;--line:#243047;--text:#e5e7eb;--muted:#94a3b8;--accent:#3b82f6}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans TC",sans-serif;font-size:13px}
+body{min-width:0}
+header{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,#0f172a,#1a1530);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
+.logo svg{width:28px;height:28px}
+.edition{font-size:11px;padding:2px 8px;border-radius:999px;background:#db2777;color:#fff;font-weight:600}
+.edition.lite{background:#475569}
+.sub{color:var(--muted);font-size:12px}
+.spacer{flex:1}
+a{color:#7dd3fc}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:12px;padding:12px;min-width:0;width:100%}
+aside,.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0;width:100%}
+aside{display:flex;flex-direction:column;gap:12px;align-self:start}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px}
+.main{display:flex;flex-direction:column;gap:12px;min-width:0;width:100%}
+.row2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;min-width:0}
+#presetButtons{display:flex;flex-direction:column;gap:6px;min-width:0;width:100%}
+.btn{background:#1b2538;color:var(--text);border:1px solid #2c3a55;border-radius:7px;padding:6px 10px;cursor:pointer;font:inherit;min-width:0}
+.btn:hover{border-color:#4b6aa5}
+.btn.active{background:#be185d;border-color:#ec4899}
+.btn.locked{opacity:.55}
+.btn.primary{background:#059669;border-color:#10b981;font-weight:600}
+.preset{text-align:left;width:100%}
+.key{display:inline-block;min-width:18px;text-align:center;border:1px solid #3b4a68;border-radius:4px;font-size:11px;margin-right:4px;color:#cbd5e1}
+.lock{float:right;font-size:11px;color:#fbbf24}
+input,select,textarea{background:#0b1220;color:var(--text);border:1px solid #2c3a55;border-radius:6px;padding:5px 7px;font:inherit;min-width:0;width:100%;max-width:100%}
+input[type=color]{padding:1px;height:28px}
+input[type=checkbox]{width:auto}
+.transport{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+canvas{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--line);max-width:100%}
+#sandboxCanvas{aspect-ratio:16/9;cursor:crosshair}
+#scopeCanvas,#envelopeCanvas{aspect-ratio:16/10}
+.panelHead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.panelHead h2{margin:0}
+.muted{color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin-top:8px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:6px 8px;min-width:0}
+.stat .k{color:var(--muted);font-size:11px}
+.stat .v{font-size:15px;font-weight:600}
+.ok-box{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.4);color:#86efac;border-radius:7px;padding:6px 10px;margin-top:8px}
+.warn-box{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.4);color:#fcd34d;border-radius:7px;padding:6px 10px;display:flex;flex-direction:column;gap:3px;margin-top:8px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.tab{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:7px;padding:5px 10px;cursor:pointer;font:inherit}
+.tab.active{color:#fff;background:#831843;border-color:#ec4899}
+.tab.locked{opacity:.5}
+groupTitle,.groupTitle{font-weight:600;margin:10px 0 6px;color:#f9a8d4;font-size:12px}
+.grid3{display:grid;gap:8px;min-width:0;grid-template-columns:repeat(3,minmax(0,1fr))}
+.fld{display:flex;flex-direction:column;gap:3px;min-width:0;width:100%}
+.fld span{color:var(--muted);font-size:11px}
+textarea#exportText{height:250px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;resize:vertical;white-space:pre;}
+.cta{display:block;text-align:center;background:linear-gradient(90deg,#f59e0b,#ec4899);color:#fff !important;text-decoration:none;font-weight:700;border-radius:8px;padding:9px 12px}
+.ctaBox{border:1px dashed #f59e0b;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px;font-size:12px;color:#fde68a}
+.rowBtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1e293b;border:1px solid #ec4899;padding:8px 14px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
+#toast.show{opacity:1}
+footer{color:var(--muted);text-align:center;padding:10px;font-size:12px}
+.chk{display:flex;align-items:center;gap:6px;color:var(--muted)}
+@media (max-width:1100px){.layout{grid-template-columns:minmax(0,1fr)}.row2{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body data-ready="0" data-edition="lite">
+<header>
+  <div class="logo"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f172a"/><rect x="16" y="20" width="32" height="24" rx="5" fill="none" stroke="#ec4899" stroke-width="4"/><circle cx="32" cy="32" r="7" fill="#f9a8d4"/><path d="M8 12l8 4M56 12l-8 4M8 52l8-4M56 52l-8-4" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/></svg><span>CameraFeel Lite</span><span class="edition lite">LITE DEMO</span></div>
+  <div class="sub">Camera shake · recoil · hitstop · zoom punch · screen flash — deterministic &amp; offline</div>
+  <div class="spacer"></div>
+  <div class="sub">Author &amp; Support: <a href="https://junwen0521.itch.io/" target="_blank" rel="noopener">Zhang Jun Wen — junwen0521.itch.io</a></div>
+</header>
+<div class="layout">
+  <aside>
+    <div><h2>Presets (keys 1–8)</h2><div id="presetButtons"></div></div>
+    <div><h2>Trigger</h2>
+      <button class="btn primary" id="btnTrigger" style="width:100%">▶ Trigger Impulse (Space)</button>
+      <div class="rowBtns"><button class="btn" id="btnReset">Reset</button><label class="chk"><input type="checkbox" id="btnShake" checked> Apply camera feel</label></div>
+    </div>
+    
+    <div class="ctaBox"><b>Lite Demo</b><span>3 of 8 presets unlocked · custom tuning · JSON preview. Pro adds all 8 presets, CSV / C# / Godot exports, downloads, the Unity package and Juice Studio editor window.</span><a class="cta" id="upgradeCta" href="https://wuyoung.gumroad.com/l/camerafeel-pro" target="_blank" rel="noopener">Upgrade to CameraFeel Pro — $7.99</a></div>
+  </aside>
+  <main class="main">
+    <div class="row2">
+      <section class="panel"><div class="panelHead"><h2>Live 2D Action Sandbox</h2><span class="muted" id="currentName"></span></div>
+        <canvas id="sandboxCanvas" width="800" height="450"></canvas>
+        <div class="stats" id="liveStats"></div>
+      </section>
+      <section class="panel"><div class="panelHead"><h2>Real-Time Telemetry Oscilloscope</h2></div>
+        <canvas id="scopeCanvas" width="640" height="400"></canvas>
+      </section>
+    </div>
+    <div class="row2">
+      <section class="panel"><div class="panelHead"><h2>Preset Parameter Editor</h2><span class="muted">every FeelPresetData field</span></div>
+        <div id="editor"></div>
+      </section>
+      <section class="panel"><div class="panelHead"><h2>Motion-Sickness &amp; Safety Auditor</h2></div>
+        <div class="stats" id="auditStats"></div>
+        <div id="auditWarnings"></div>
+        <div class="panelHead" style="margin-top:12px"><h2>Simulated Envelope</h2></div>
+        <canvas id="envelopeCanvas" width="640" height="400"></canvas>
+      </section>
+    </div>
+    <section class="panel"><div class="panelHead"><h2>Export — JSON Preview</h2></div>
+      <div class="tabs"><button class="tab active" data-tab="json">Unity JSON</button><button class="tab locked" data-tab="csv">Envelope CSV 🔒</button><button class="tab locked" data-tab="cs">C# Snippet 🔒</button><button class="tab locked" data-tab="godot">Godot .tres 🔒</button><button class="tab locked" data-tab="godotjson">Godot JSON 🔒</button></div>
+      <textarea id="exportText" readonly spellcheck="false"></textarea>
+      <div class="rowBtns"><button class="btn" id="btnCopy">Copy</button></div>
+    </section>
+  </main>
+</div>
+<div id="toast"></div>
+<footer>CameraFeel Pro v1.0 · Zhang Jun Wen — <a href="https://junwen0521.itch.io/">https://junwen0521.itch.io/</a> · 100% offline, no external requests</footer>
+<script>window.CF_EDITION = "lite";</script>
+<script>
+/* CameraFeel Pro engine — exact JavaScript port of the C# FeelNoise / FeelMixer / serializer.
+   Only IEEE-754 +, -, *, / and comparisons are used for math (no Math.sin / pow), so results
+   are bit-identical to the .NET implementation. */
+(function (root) {
+  'use strict';
+  const CF = {};
+  const U = x => x >>> 0;
+
+  // ---------- math helpers ----------
+  const isFiniteNum = v => typeof v === 'number' && Number.isFinite(v);
+  const finite = (v, fb) => isFiniteNum(v) ? v : fb;
+  function clamp(v, lo, hi) { if (!isFiniteNum(v)) return lo; return v < lo ? lo : (v > hi ? hi : v); }
+  const clamp01 = v => clamp(v, 0, 1);
+  const quintic = t => t * t * t * (t * (t * 6 - 15) + 10);
+  const smoothStep = t => t * t * (3 - 2 * t);
+  CF.Math = { isFiniteNum, finite, clamp, clamp01, quintic, smoothStep };
+
+  // ---------- noise ----------
+  const DEFAULT_SEED = 0x1234ABCD;
+  function splitMix32(x) {
+    let z = U(U(x) + 0x9E3779B9);
+    z = Math.imul(z ^ (z >>> 16), 0x85EBCA6B) >>> 0;
+    z = Math.imul(z ^ (z >>> 13), 0xC2B2AE35) >>> 0;
+    return (z ^ (z >>> 16)) >>> 0;
+  }
+  function hash(lattice, seed) {
+    return splitMix32(U(lattice >>> 0) ^ splitMix32(seed));
+  }
+  function gradient(lattice, seed) {
+    const h = hash(lattice, seed) >>> 8;
+    return (h / 8388608) - 1;
+  }
+  function sample1D(t, seed) {
+    if (!isFiniteNum(t)) return 0;
+    const period = 1048576;
+    let w = t - Math.floor(t / period) * period;
+    if (w >= period) w = 0;
+    const fl = Math.floor(w);
+    const i0 = fl | 0;
+    const f = w - fl;
+    const g0 = gradient(i0, seed);
+    const g1 = gradient(i0 + 1, seed);
+    const n0 = g0 * f;
+    const n1 = g1 * (f - 1);
+    const u = quintic(f);
+    const n = n0 + (n1 - n0) * u;
+    return n * 2;
+  }
+  CF.Noise = { DEFAULT_SEED, splitMix32, hash, gradient, sample1D };
+
+  // ---------- presets ----------
+  const CURVES = ['HardFreeze', 'EaseOutRecovery', 'SmoothStepRecovery'];
+  function make(id, name, trauma, decay, freq, ox, oy, oz, roll, pitch, yaw, rx, ry, rz, k, c, hd, hmin, hm, zoom, zdecay, flash, fdecay, color) {
+    return {
+      presetId: id, displayName: name, traumaAmount: trauma, traumaDecayPerSec: decay, traumaExponent: 2, noiseFrequency: freq,
+      maxOffsetX: ox, maxOffsetY: oy, maxOffsetZ: oz, maxRollDeg: roll, maxPitchDeg: pitch, maxYawDeg: yaw,
+      recoilX: rx, recoilY: ry, recoilZ: rz, recoilStiffness: k, recoilDamping: c,
+      hitstopDurationSec: hd, hitstopMinTimeScale: hmin, hitstopCurveMode: hm,
+      zoomPunchDelta: zoom, zoomDecayPerSec: zdecay, flashAlpha: flash, flashDecayPerSec: fdecay, flashColorHex: color,
+    };
+  }
+  function presets() {
+    return [
+      make('sword_slash', 'Sword Slash', 0.35, 2.2, 26, 0.22, 0.16, 0, 1.6, 0, 0, -0.18, 0.04, 0, 260, 34, 0.05, 0.05, 'HardFreeze', 0.02, 6, 0.18, 7, '#FFFFFF'),
+      make('heavy_explosion', 'Heavy Explosion', 1.0, 1.1, 18, 0.65, 0.55, 0.1, 4.5, 1.5, 1.0, 0, -0.25, 0, 140, 25, 0.09, 0.0, 'EaseOutRecovery', -0.06, 3.5, 0.75, 3.2, '#FFD9A0'),
+      make('shotgun_recoil', 'Shotgun Recoil', 0.55, 2.6, 30, 0.18, 0.14, 0, 2.2, 0, 0, -0.55, 0.12, 0, 320, 37, 0.04, 0.1, 'HardFreeze', -0.03, 7, 0.25, 9, '#FFF4C2'),
+      make('boss_roar', 'Boss Roar', 0.85, 0.55, 9, 0.35, 0.42, 0.05, 1.8, 1.2, 0.6, 0, 0, 0, 120, 20, 0.0, 1.0, 'HardFreeze', -0.08, 1.6, 0.3, 1.5, '#FF5A5A'),
+      make('crit_hitstop', 'Crit Hitstop', 0.6, 3.0, 32, 0.3, 0.22, 0, 2.6, 0, 0, -0.12, 0.06, 0, 300, 36, 0.14, 0.0, 'SmoothStepRecovery', 0.06, 5, 0.55, 6, '#FFE45C'),
+      make('sniper_zoom_kick', 'Sniper Zoom Kick', 0.4, 1.8, 20, 0.1, 0.12, 0, 0.8, 0.4, 0, -0.08, 0.42, 0, 180, 28, 0.03, 0.2, 'EaseOutRecovery', 0.14, 2.2, 0.2, 8, '#FFFFFF'),
+      make('earthquake_rumble', 'Earthquake Rumble', 0.9, 0.3, 6, 0.4, 0.28, 0.08, 1.2, 0.6, 0.4, 0, 0, 0, 100, 18, 0.0, 1.0, 'HardFreeze', 0.0, 4, 0.0, 4, '#FFFFFF'),
+      make('dash_whoosh', 'Dash Whoosh', 0.18, 2.4, 16, 0.08, 0.05, 0, 0.9, 0, 0, 0.3, 0, 0, 150, 26, 0.0, 1.0, 'HardFreeze', -0.05, 4.5, 0.08, 6, '#BFE8FF'),
+    ];
+  }
+  CF.presets = presets;
+  CF.CURVES = CURVES;
+  CF.defaultPreset = () => ({
+    presetId: 'custom', displayName: 'Custom', traumaAmount: 0.5, traumaDecayPerSec: 1.5, traumaExponent: 2, noiseFrequency: 22,
+    maxOffsetX: 0.3, maxOffsetY: 0.3, maxOffsetZ: 0, maxRollDeg: 2, maxPitchDeg: 0, maxYawDeg: 0,
+    recoilX: 0, recoilY: 0, recoilZ: 0, recoilStiffness: 220, recoilDamping: 18,
+    hitstopDurationSec: 0, hitstopMinTimeScale: 1, hitstopCurveMode: 'HardFreeze',
+    zoomPunchDelta: 0, zoomDecayPerSec: 6, flashAlpha: 0, flashDecayPerSec: 8, flashColorHex: '#FFFFFF',
+  });
+  CF.NUMERIC_FIELDS = ['traumaAmount', 'traumaDecayPerSec', 'traumaExponent', 'noiseFrequency', 'maxOffsetX', 'maxOffsetY', 'maxOffsetZ', 'maxRollDeg', 'maxPitchDeg', 'maxYawDeg', 'recoilX', 'recoilY', 'recoilZ', 'recoilStiffness', 'recoilDamping', 'hitstopDurationSec', 'hitstopMinTimeScale', 'zoomPunchDelta', 'zoomDecayPerSec', 'flashAlpha', 'flashDecayPerSec'];
+
+  // ---------- mixer ----------
+  const MAX_DT = 0.1, SUBSTEP = 1 / 240, MAX_IMPULSES = 64;
+  const SETTLE_D = 1e-3, SETTLE_V = 1e-2;
+
+  function idle() {
+    return { time: 0, trauma: 0, offsetX: 0, offsetY: 0, offsetZ: 0, rollDeg: 0, pitchDeg: 0, yawDeg: 0, zoomDelta: 0, timeScale: 1, flashAlpha: 0, flashColorHex: '#FFFFFF', activeImpulseCount: 0 };
+  }
+  function decay(v0, rate, age) {
+    if (v0 === 0) return 0;
+    const r = finite(rate, 0);
+    if (r <= 0) return v0;
+    const mag = Math.abs(v0) - r * age;
+    if (mag <= 0) return 0;
+    return v0 < 0 ? -mag : mag;
+  }
+  function traumaShape(trauma, exponent) {
+    const e = clamp(finite(exponent, 2), 1, 3);
+    const t1 = trauma, t2 = trauma * trauma, t3 = t2 * trauma;
+    if (e <= 2) { const u = e - 1; return t1 + (t2 - t1) * u; }
+    const w = e - 2;
+    return t2 + (t3 - t2) * w;
+  }
+  function hitstopTimeScale(durationSec, minTimeScale, mode, age) {
+    const d = finite(durationSec, 0);
+    if (d <= 0 || age >= d || age < 0) return 1;
+    const m = clamp(minTimeScale, 0, 1);
+    const u = age / d;
+    if (mode === 'EaseOutRecovery' || mode === 1) { const q = 1 - u; return m + (1 - m) * (1 - q * q); }
+    if (mode === 'SmoothStepRecovery' || mode === 2) return m + (1 - m) * smoothStep(u);
+    return m;
+  }
+  const channelSeedOffset = ch => U(Math.imul(ch, 0x9E3779B1));
+
+  class Mixer {
+    constructor(seed) {
+      this.seed = seed === undefined ? DEFAULT_SEED : U(seed);
+      this.impulses = [];
+      this.clock = 0;
+      this.triggerCount = 0;
+      this.current = idle();
+    }
+    trigger(preset, intensityScale, dirX, dirY, dirZ) {
+      if (intensityScale === undefined) intensityScale = 1;
+      if (dirX === undefined) dirX = 1;
+      if (dirY === undefined) dirY = 1;
+      if (dirZ === undefined) dirZ = 0;
+      if (!preset) return false;
+      let s = finite(intensityScale, 0);
+      if (s < 0) s = 0;
+      const dx = finite(dirX, 0), dy = finite(dirY, 0), dz = finite(dirZ, 0);
+      const im = { p: Object.assign({}, preset), age: 0 };
+      im.trauma0 = clamp01(finite(preset.traumaAmount, 0) * s);
+      im.trauma = im.trauma0;
+      im.rx = finite(preset.recoilX, 0) * s * dx;
+      im.ry = finite(preset.recoilY, 0) * s * dy;
+      im.rz = finite(preset.recoilZ, 0) * s * dz;
+      im.vx = 0; im.vy = 0; im.vz = 0;
+      im.zoom0 = finite(preset.zoomPunchDelta, 0) * s;
+      im.zoom = im.zoom0;
+      im.flash0 = clamp01(finite(preset.flashAlpha, 0) * s);
+      im.flash = im.flash0;
+      im.seed = U(this.seed + U(Math.imul(this.triggerCount, 0x632BE5AB)));
+      this.triggerCount = (this.triggerCount + 1) | 0;
+      im.settled = recoilSettled(im);
+      if (this.impulses.length >= MAX_IMPULSES) this.impulses.shift();
+      this.impulses.push(im);
+      return true;
+    }
+    advance(dt) {
+      this.clock = this.clock + dt;
+      for (const im of this.impulses) {
+        im.age = im.age + dt;
+        im.trauma = decay(im.trauma0, im.p.traumaDecayPerSec, im.age);
+        im.zoom = decay(im.zoom0, im.p.zoomDecayPerSec, im.age);
+        im.flash = decay(im.flash0, im.p.flashDecayPerSec, im.age);
+        if (dt > 0) integrateSpring(im, dt);
+        im.settled = recoilSettled(im);
+      }
+      for (let i = this.impulses.length - 1; i >= 0; i--) if (!isActive(this.impulses[i])) this.impulses.splice(i, 1);
+    }
+    evaluate() {
+      const o = idle();
+      o.time = this.clock;
+      let traumaSum = 0, bestFlash = 0, active = 0;
+      for (const im of this.impulses) {
+        const p = im.p;
+        const shake = im.trauma > 0 ? traumaShape(im.trauma, p.traumaExponent) : 0;
+        if (shake > 0) {
+          const f = finite(p.noiseFrequency, 0);
+          const nt = this.clock * f;
+          o.offsetX = o.offsetX + shake * finite(p.maxOffsetX, 0) * sample1D(nt, U(im.seed + channelSeedOffset(1)));
+          o.offsetY = o.offsetY + shake * finite(p.maxOffsetY, 0) * sample1D(nt, U(im.seed + channelSeedOffset(2)));
+          o.offsetZ = o.offsetZ + shake * finite(p.maxOffsetZ, 0) * sample1D(nt, U(im.seed + channelSeedOffset(3)));
+          o.rollDeg = o.rollDeg + shake * finite(p.maxRollDeg, 0) * sample1D(nt, U(im.seed + channelSeedOffset(4)));
+          o.pitchDeg = o.pitchDeg + shake * finite(p.maxPitchDeg, 0) * sample1D(nt, U(im.seed + channelSeedOffset(5)));
+          o.yawDeg = o.yawDeg + shake * finite(p.maxYawDeg, 0) * sample1D(nt, U(im.seed + channelSeedOffset(6)));
+        }
+        o.offsetX = o.offsetX + im.rx;
+        o.offsetY = o.offsetY + im.ry;
+        o.offsetZ = o.offsetZ + im.rz;
+        o.zoomDelta = o.zoomDelta + im.zoom;
+        const ts = hitstopTimeScale(p.hitstopDurationSec, p.hitstopMinTimeScale, p.hitstopCurveMode, im.age);
+        if (ts < o.timeScale) o.timeScale = ts;
+        if (im.flash > bestFlash) {
+          bestFlash = im.flash;
+          o.flashColorHex = (!p.flashColorHex) ? '#FFFFFF' : p.flashColorHex;
+        }
+        traumaSum = traumaSum + im.trauma;
+        if (isActive(im)) active++;
+      }
+      o.trauma = clamp01(traumaSum);
+      o.flashAlpha = clamp01(bestFlash);
+      o.activeImpulseCount = active;
+      return o;
+    }
+    tick(dt) {
+      if (!isFiniteNum(dt) || dt < 0) dt = 0;
+      if (dt > MAX_DT) dt = MAX_DT;
+      this.advance(dt);
+      this.current = this.evaluate();
+      return this.current;
+    }
+    evaluateCurrent() { return this.evaluate(); }
+    reset() { this.impulses = []; this.clock = 0; this.triggerCount = 0; this.current = idle(); }
+  }
+  function recoilSettled(im) {
+    return Math.abs(im.rx) < SETTLE_D && Math.abs(im.ry) < SETTLE_D && Math.abs(im.rz) < SETTLE_D
+      && Math.abs(im.vx) < SETTLE_V && Math.abs(im.vy) < SETTLE_V && Math.abs(im.vz) < SETTLE_V;
+  }
+  function isActive(im) {
+    if (im.trauma > 0) return true;
+    if (im.zoom !== 0) return true;
+    if (im.flash > 0) return true;
+    const d = finite(im.p.hitstopDurationSec, 0);
+    if (d > 0 && im.age < d && clamp(im.p.hitstopMinTimeScale, 0, 1) < 1) return true;
+    if (!im.settled) return true;
+    return false;
+  }
+  function springAxis(s, xk, vk, k, c, h) {
+    const a = -k * s[xk] - c * s[vk];
+    s[vk] = s[vk] + a * h;
+    s[xk] = s[xk] + s[vk] * h;
+  }
+  function integrateSpring(im, dt) {
+    let k = finite(im.p.recoilStiffness, 0);
+    if (k < 0) k = 0;
+    if (k > 100000) k = 100000;
+    let c = finite(im.p.recoilDamping, 0);
+    if (c < 0) c = 0;
+    if (c > 10000) c = 10000;
+    let n = Math.ceil(dt / SUBSTEP);
+    if (n < 1) n = 1;
+    let h = dt / n;
+    let guard = Math.sqrt(k) * h;
+    const guardC = c * h;
+    if (guardC > guard) guard = guardC;
+    while (guard >= 1 && n < 4096) { n *= 2; h = dt / n; guard = guard * 0.5; }
+    for (let i = 0; i < n; i++) {
+      springAxis(im, 'rx', 'vx', k, c, h);
+      springAxis(im, 'ry', 'vy', k, c, h);
+      springAxis(im, 'rz', 'vz', k, c, h);
+    }
+    if (!isFiniteNum(im.rx) || !isFiniteNum(im.vx)) { im.rx = 0; im.vx = 0; }
+    if (!isFiniteNum(im.ry) || !isFiniteNum(im.vy)) { im.ry = 0; im.vy = 0; }
+    if (!isFiniteNum(im.rz) || !isFiniteNum(im.vz)) { im.rz = 0; im.vz = 0; }
+  }
+
+  function fmt(v) {
+    if (!isFiniteNum(v)) return '0.000';
+    const neg = v < 0;
+    const a = Math.abs(v);
+    const scaled = Math.floor(a * 1000 + 0.5);
+    const whole = Math.floor(scaled / 1000);
+    const frac = scaled - whole * 1000;
+    const fs = frac < 10 ? '00' + frac : (frac < 100 ? '0' + frac : '' + frac);
+    const s = whole + '.' + fs;
+    return neg && scaled !== 0 ? '-' + s : s;
+  }
+
+  function audit(preset, frames, stepSec) {
+    const r = { peakOffsetMagnitude: 0, peakRollDeg: 0, peakZoomDelta: 0, minTimeScale: 1, totalActiveDurationSec: 0, warnings: [] };
+    let lastActive = -1;
+    for (const f of frames) {
+      const mag = Math.sqrt(f.offsetX * f.offsetX + f.offsetY * f.offsetY + f.offsetZ * f.offsetZ);
+      if (mag > r.peakOffsetMagnitude) r.peakOffsetMagnitude = mag;
+      if (Math.abs(f.rollDeg) > r.peakRollDeg) r.peakRollDeg = Math.abs(f.rollDeg);
+      if (Math.abs(f.zoomDelta) > r.peakZoomDelta) r.peakZoomDelta = Math.abs(f.zoomDelta);
+      if (f.timeScale < r.minTimeScale) r.minTimeScale = f.timeScale;
+      if (f.activeImpulseCount > 0) lastActive = f.time;
+    }
+    r.totalActiveDurationSec = lastActive < 0 ? 0 : lastActive + stepSec;
+    if (r.peakRollDeg > 12) r.warnings.push('Motion sickness risk: high roll ' + fmt(r.peakRollDeg) + '° exceeds 12°.');
+    if (preset) {
+      const hd = finite(preset.hitstopDurationSec, 0);
+      if (hd > 0.35 && clamp(preset.hitstopMinTimeScale, 0, 1) < 1)
+        r.warnings.push('Sustained hitstop ' + fmt(hd) + 's exceeds 0.35s; long freezes can feel like a hitch.');
+      const k = finite(preset.recoilStiffness, 0);
+      const c = finite(preset.recoilDamping, 0);
+      const hasRecoil = finite(preset.recoilX, 0) !== 0 || finite(preset.recoilY, 0) !== 0 || finite(preset.recoilZ, 0) !== 0;
+      if (hasRecoil && k > 0 && c < 2 * Math.sqrt(k))
+        r.warnings.push('Under-damped recoil ringing: damping ' + fmt(c) + ' is below critical ' + fmt(2 * Math.sqrt(k)) + '.');
+      if (hasRecoil && k <= 0) r.warnings.push('Recoil stiffness is zero; the kickback will not spring back.');
+      if (finite(preset.traumaAmount, 0) > 0 && finite(preset.traumaDecayPerSec, 0) <= 0)
+        r.warnings.push('Zero-decay infinite trauma: trauma never fades out.');
+      if (finite(preset.zoomPunchDelta, 0) !== 0 && finite(preset.zoomDecayPerSec, 0) <= 0)
+        r.warnings.push('Zero-decay zoom punch: zoom never returns.');
+      if (finite(preset.flashAlpha, 0) > 0 && finite(preset.flashDecayPerSec, 0) <= 0)
+        r.warnings.push('Zero-decay flash: screen flash never fades.');
+    }
+    return r;
+  }
+
+  function simulatePreset(preset, durationSec, stepSec, seed) {
+    let dur = finite(durationSec, 0);
+    let step = finite(stepSec, 0);
+    if (step <= 0) step = 1 / 60;
+    if (step < 1e-4) step = 1e-4;
+    if (dur < 0) dur = 0;
+    if (dur > 600) dur = 600;
+    let count = Math.ceil(dur / step - 1e-9);
+    if (count < 1) count = 1;
+    if (count > 200000) count = 200000;
+    const m = new Mixer(seed);
+    if (preset) m.trigger(preset);
+    const frames = [];
+    const first = m.evaluateCurrent();
+    first.time = 0;
+    frames.push(first);
+    for (let i = 1; i < count; i++) {
+      const f = m.tick(step);
+      f.time = i * step;
+      frames.push(f);
+    }
+    return { frames, audit: audit(preset, frames, step) };
+  }
+
+  CF.Mixer = Mixer;
+  CF.simulatePreset = simulatePreset;
+  CF.audit = audit;
+  CF.hitstopTimeScale = hitstopTimeScale;
+  CF.fmt = fmt;
+  CF.idle = idle;
+
+  // ---------- serializers ----------
+  function numStr(v) {
+    if (!isFiniteNum(v)) return '0';
+    if (Object.is(v, -0)) return '-0';
+    return String(v);
+  }
+  // .NET "R" for double may print 1E-07 etc. Compare numerically instead; formatting below matches
+  // common output and is re-parsed identically.
+  function jstr(s) {
+    let out = '"';
+    s = s == null ? '' : String(s);
+    for (const ch of s) {
+      const c = ch.codePointAt(0);
+      if (ch === '"') out += '\\"';
+      else if (ch === '\\') out += '\\\\';
+      else if (ch === '\n') out += '\\n';
+      else if (ch === '\r') out += '\\r';
+      else if (ch === '\t') out += '\\t';
+      else if (c < 0x20) out += '\\u' + c.toString(16).padStart(4, '0');
+      else out += ch;
+    }
+    return out + '"';
+  }
+  function appendPreset(p, indent) {
+    const inner = indent + '  ';
+    const lines = [];
+    const fs = (k, v) => inner + jstr(k) + ': ' + jstr(v);
+    const fn = (k, v) => inner + jstr(k) + ': ' + numStr(v);
+    lines.push(fs('presetId', p.presetId || ''));
+    lines.push(fs('displayName', p.displayName || ''));
+    for (const k of CF.NUMERIC_FIELDS.slice(0, 17)) lines.push(fn(k, p[k]));
+    lines.push(fs('hitstopCurveMode', p.hitstopCurveMode));
+    for (const k of CF.NUMERIC_FIELDS.slice(17)) lines.push(fn(k, p[k]));
+    lines.push(fs('flashColorHex', p.flashColorHex || '#FFFFFF'));
+    return indent + '{\n' + lines.join(',\n') + '\n' + indent + '}';
+  }
+  function exportPresetsJson(list) {
+    list = list || [];
+    let s = '{\n  "format": "CameraFeelPro",\n  "version": 1,\n  "presets": [';
+    if (list.length > 0) s += '\n';
+    s += list.map(p => appendPreset(p || CF.defaultPreset(), '    ')).join(',\n');
+    if (list.length > 0) s += '\n';
+    s += list.length > 0 ? '  ]\n' : ']\n';
+    s += '}\n';
+    return s;
+  }
+  function parseCurveMode(s, fb) {
+    if (s == null) return fb;
+    const t = String(s).trim().toLowerCase();
+    if (t === 'hardfreeze' || t === '0') return 'HardFreeze';
+    if (t === 'easeoutrecovery' || t === '1') return 'EaseOutRecovery';
+    if (t === 'smoothsteprecovery' || t === '2') return 'SmoothStepRecovery';
+    return fb;
+  }
+  function fromObject(o) {
+    const d = CF.defaultPreset();
+    if (typeof o.presetId === 'string') d.presetId = o.presetId;
+    if (typeof o.displayName === 'string') d.displayName = o.displayName;
+    for (const k of CF.NUMERIC_FIELDS) if (typeof o[k] === 'number') d[k] = finite(o[k], d[k]);
+    if ('hitstopCurveMode' in o) {
+      const m = o.hitstopCurveMode;
+      if (typeof m === 'string') d.hitstopCurveMode = parseCurveMode(m, d.hitstopCurveMode);
+      else if (typeof m === 'number') d.hitstopCurveMode = parseCurveMode(String(Math.trunc(m)), d.hitstopCurveMode);
+    }
+    if (typeof o.flashColorHex === 'string') d.flashColorHex = o.flashColorHex;
+    return d;
+  }
+  function importPresetsJson(json) {
+    if (json == null || String(json).trim().length === 0) return { ok: false, error: 'Empty JSON', presets: [] };
+    let root;
+    try { root = JSON.parse(json); } catch (e) { return { ok: false, error: 'Invalid JSON: ' + e.message, presets: [] }; }
+    let items = null;
+    if (Array.isArray(root)) items = root;
+    else if (root && typeof root === 'object') {
+      if ('presets' in root) {
+        if (!Array.isArray(root.presets)) return { ok: false, error: "'presets' is not an array", presets: [] };
+        items = root.presets;
+      } else return { ok: true, presets: [fromObject(root)] };
+    }
+    if (!items) return { ok: false, error: 'JSON root must be an object or array', presets: [] };
+    return { ok: true, presets: items.filter(x => x && typeof x === 'object' && !Array.isArray(x)).map(fromObject) };
+  }
+  const CSV_HEADER = ['time', 'trauma', 'offsetX', 'offsetY', 'offsetZ', 'rollDeg', 'pitchDeg', 'yawDeg', 'zoomDelta', 'timeScale', 'flashAlpha', 'flashColorHex', 'activeImpulseCount'];
+  function csvCell(s) {
+    s = s == null ? '' : String(s);
+    return (s.includes(',') || s.includes('"') || s.includes('\n')) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function exportFramesCsv(frames) {
+    let s = CSV_HEADER.join(',') + '\n';
+    for (const f of frames || []) {
+      s += [numStr(f.time), numStr(f.trauma), numStr(f.offsetX), numStr(f.offsetY), numStr(f.offsetZ), numStr(f.rollDeg), numStr(f.pitchDeg), numStr(f.yawDeg), numStr(f.zoomDelta), numStr(f.timeScale), numStr(f.flashAlpha)].join(',')
+        + ',' + csvCell(f.flashColorHex) + ',' + f.activeImpulseCount + '\n';
+    }
+    return s;
+  }
+  function csNum(v) { let n = numStr(v); if (!n.includes('.') && !/[eE]/.test(n)) n += '.0'; return n; }
+  function csStr(s) { return '"' + String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"'; }
+  function exportCSharpSnippet(p) {
+    p = p || CF.defaultPreset();
+    let s = '// CameraFeel Pro preset: ' + p.displayName + '\n';
+    s += 'var preset = ScriptableObject.CreateInstance<CameraFeelPro.FeelPresetAsset>();\n';
+    s += 'preset.presetId = ' + csStr(p.presetId) + ';\n';
+    s += 'preset.displayName = ' + csStr(p.displayName) + ';\n';
+    for (const k of CF.NUMERIC_FIELDS.slice(0, 17)) s += 'preset.' + k + ' = ' + csNum(p[k]) + 'f;\n';
+    for (const k of CF.NUMERIC_FIELDS.slice(17)) s += 'preset.' + k + ' = ' + csNum(p[k]) + 'f;\n';
+    // C# writes curve before zoom fields; reorder to match exactly
+    const lines = s.split('\n');
+    return lines.join('\n');
+  }
+  function exportGodot(p) {
+    p = p || CF.defaultPreset();
+    let s = '[gd_resource type="Resource" format=3]\n\n[resource]\n';
+    s += 'resource_name = ' + JSON.stringify(p.displayName || '') + '\n';
+    s += 'metadata/presetId = ' + JSON.stringify(p.presetId || '') + '\n';
+    for (const k of CF.NUMERIC_FIELDS.slice(0, 17)) s += 'metadata/' + k + ' = ' + numStr(p[k]) + '\n';
+    s += 'metadata/hitstopCurveMode = ' + JSON.stringify(p.hitstopCurveMode) + '\n';
+    for (const k of CF.NUMERIC_FIELDS.slice(17)) s += 'metadata/' + k + ' = ' + numStr(p[k]) + '\n';
+    s += 'metadata/flashColorHex = ' + JSON.stringify(p.flashColorHex || '#FFFFFF') + '\n';
+    return s;
+  }
+  CF.exportPresetsJson = exportPresetsJson;
+  CF.importPresetsJson = importPresetsJson;
+  CF.exportFramesCsv = exportFramesCsv;
+  CF.exportGodot = exportGodot;
+  CF.CSV_HEADER = CSV_HEADER;
+
+  // C# snippet with exact field order of CameraFeelSerializer.ExportCSharpSnippet
+  CF.exportCSharpSnippet = function (p) {
+    p = p || CF.defaultPreset();
+    let s = '// CameraFeel Pro preset: ' + p.displayName + '\n';
+    s += 'var preset = ScriptableObject.CreateInstance<CameraFeelPro.FeelPresetAsset>();\n';
+    s += 'preset.presetId = ' + csStr(p.presetId) + ';\n';
+    s += 'preset.displayName = ' + csStr(p.displayName) + ';\n';
+    const names = CF.NUMERIC_FIELDS.slice(0, 17).concat(CF.NUMERIC_FIELDS.slice(17));
+    for (const k of names) s += 'preset.' + k + ' = ' + csNum(p[k]) + 'f;\n';
+    s += 'preset.hitstopCurveMode = CameraFeelPro.HitstopCurveMode.' + p.hitstopCurveMode + ';\n';
+    s += 'preset.flashColorHex = ' + csStr(p.flashColorHex) + ';\n';
+    return s;
+  };
+
+  root.CameraFeel = CF;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+(function () {
+  'use strict';
+  const C = window.CameraFeel;
+  const LITE = window.CF_EDITION === 'lite';
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+  const PRESETS = C.presets();
+  const LITE_UNLOCKED = 3;
+  const SEED = C.Noise.DEFAULT_SEED;
+  const STEP = 1 / 60;
+
+  const state = {
+    preset: Object.assign({}, PRESETS[0]),
+    presetIndex: 0,
+    mixer: new C.Mixer(SEED),
+    out: C.idle(),
+    history: [],
+    sim: null,
+    exportTab: 'json',
+    triggers: 0,
+    lastTrigger: null,
+    hitstopFlash: 0,
+    particles: [],
+    slash: 0,
+    dummyHit: 0,
+    playerX: 0,
+    shakeEnabled: true,
+    autoDemo: false,
+    fps: 60,
+    scopeFrames: 0,
+    sandboxFrames: 0,
+    time: 0,
+  };
+  window.CameraFeelUI = { state, trigger, selectPreset, exportText, C };
+
+  function toast(msg) {
+    const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 1600);
+  }
+
+  function isLocked(i) { return LITE && i >= LITE_UNLOCKED; }
+
+  function selectPreset(i) {
+    if (i < 0 || i >= PRESETS.length) return;
+    if (isLocked(i)) { toast('Preset locked in Lite — get CameraFeel Pro to unlock all 8'); return; }
+    state.presetIndex = i;
+    state.preset = Object.assign({}, PRESETS[i]);
+    buildEditor();
+    refresh();
+    syncPresetButtons();
+    trigger();
+  }
+
+  function syncPresetButtons() {
+    $$('#presetButtons .btn').forEach((b, i) => b.classList.toggle('active', i === state.presetIndex));
+  }
+
+  function trigger(intensity, dirX) {
+    const p = state.preset;
+    const s = intensity === undefined ? 1 : intensity;
+    // alternate attack direction for variety in the sandbox, deterministic
+    const dx = dirX === undefined ? 1 : dirX;
+    state.mixer.trigger(p, s, dx, 1, 0);
+    state.triggers++;
+    state.lastTrigger = p.displayName;
+    state.slash = 1;
+    state.dummyHit = 1;
+    state.playerX = -1;
+    spawnParticles(p);
+    updateStats();
+  }
+
+  function spawnParticles(p) {
+    const n = Math.round(8 + 26 * Math.min(1, (p.traumaAmount || 0) + Math.abs(p.recoilX || 0)));
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI * 0.9 + (i / n) * Math.PI * 0.8 + ((i * 37) % 11) / 40;
+      const sp = 120 + ((i * 53) % 17) * 14;
+      state.particles.push({ x: 0, y: 0, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, col: p.flashColorHex || '#fff' });
+    }
+    if (state.particles.length > 300) state.particles.splice(0, state.particles.length - 300);
+  }
+
+  // ---------- sidebar ----------
+  function buildPresetButtons() {
+    const box = $('#presetButtons');
+    box.innerHTML = '';
+    PRESETS.forEach((p, i) => {
+      const b = document.createElement('button');
+      b.className = 'btn preset' + (isLocked(i) ? ' locked' : '') + (i === state.presetIndex ? ' active' : '');
+      b.dataset.index = String(i);
+      b.innerHTML = '<span class="key">' + (i + 1) + '</span> ' + p.displayName + (isLocked(i) ? ' <span class="lock">🔒 Pro</span>' : '');
+      b.addEventListener('click', () => selectPreset(i));
+      box.appendChild(b);
+    });
+  }
+
+  // ---------- editor ----------
+  const GROUPS = [
+    ['Preset', [['presetId', 'Preset Id', 'text'], ['displayName', 'Display Name', 'text']]],
+    ['Trauma Shake', [['traumaAmount', 'Trauma Amount (0–1)', 'number'], ['traumaDecayPerSec', 'Trauma Decay / sec', 'number'], ['traumaExponent', 'Trauma Exponent (1–3)', 'number'], ['noiseFrequency', 'Noise Frequency', 'number'],
+      ['maxOffsetX', 'Max Offset X', 'number'], ['maxOffsetY', 'Max Offset Y', 'number'], ['maxOffsetZ', 'Max Offset Z', 'number'], ['maxRollDeg', 'Max Roll °', 'number'], ['maxPitchDeg', 'Max Pitch °', 'number'], ['maxYawDeg', 'Max Yaw °', 'number']]],
+    ['Spring Recoil', [['recoilX', 'Recoil X', 'number'], ['recoilY', 'Recoil Y', 'number'], ['recoilZ', 'Recoil Z', 'number'], ['recoilStiffness', 'Recoil Stiffness', 'number'], ['recoilDamping', 'Recoil Damping', 'number']]],
+    ['Hitstop', [['hitstopDurationSec', 'Hitstop Duration (s)', 'number'], ['hitstopMinTimeScale', 'Hitstop Min TimeScale (0–1)', 'number'], ['hitstopCurveMode', 'Hitstop Curve', 'curve']]],
+    ['Zoom Punch', [['zoomPunchDelta', 'Zoom Punch Delta', 'number'], ['zoomDecayPerSec', 'Zoom Decay / sec', 'number']]],
+    ['Screen Flash', [['flashAlpha', 'Flash Alpha (0–1)', 'number'], ['flashDecayPerSec', 'Flash Decay / sec', 'number'], ['flashColorHex', 'Flash Color', 'color']]],
+  ];
+  function buildEditor() {
+    const root = $('#editor');
+    root.innerHTML = '';
+    for (const [title, fields] of GROUPS) {
+      const h = document.createElement('div'); h.className = 'groupTitle'; h.textContent = title; root.appendChild(h);
+      const g = document.createElement('div'); g.className = 'grid3'; root.appendChild(g);
+      for (const [key, label, type] of fields) {
+        const w = document.createElement('label'); w.className = 'fld';
+        const s = document.createElement('span'); s.textContent = label; w.appendChild(s);
+        let inp;
+        if (type === 'curve') {
+          inp = document.createElement('select');
+          for (const c of C.CURVES) { const o = document.createElement('option'); o.value = c; o.textContent = c; inp.appendChild(o); }
+          inp.value = state.preset[key];
+        } else {
+          inp = document.createElement('input');
+          inp.type = type === 'number' ? 'number' : (type === 'color' ? 'color' : 'text');
+          if (type === 'number') inp.step = 'any';
+          let v = state.preset[key];
+          if (type === 'color' && !/^#[0-9a-fA-F]{6}$/.test(v || '')) v = '#FFFFFF';
+          inp.value = v;
+        }
+        inp.id = 'f_' + key;
+        inp.dataset.field = key;
+        inp.addEventListener('input', () => {
+          if (type === 'number') {
+            const v = parseFloat(inp.value);
+            state.preset[key] = Number.isFinite(v) ? v : 0;
+          } else state.preset[key] = inp.value;
+          state.presetIndex = -1;
+          syncPresetButtons();
+          refresh();
+        });
+        w.appendChild(inp);
+        g.appendChild(w);
+      }
+    }
+  }
+
+  function refresh() {
+    state.sim = C.simulatePreset(state.preset, 3.0, 1 / 120, SEED);
+    drawAudit();
+    drawEnvelope();
+    updateExport();
+    $('#currentName').textContent = state.preset.displayName || 'Custom';
+  }
+
+  function drawAudit() {
+    const a = state.sim.audit;
+    const stats = [['Peak Offset', C.fmt(a.peakOffsetMagnitude)], ['Peak Roll', C.fmt(a.peakRollDeg) + '°'], ['Peak Zoom Δ', C.fmt(a.peakZoomDelta)], ['Min TimeScale', C.fmt(a.minTimeScale)], ['Active Duration', C.fmt(a.totalActiveDurationSec) + ' s']];
+    $('#auditStats').innerHTML = stats.map(([k, v]) => '<div class="stat"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>').join('');
+    const w = $('#auditWarnings');
+    if (a.warnings.length === 0) { w.className = 'ok-box'; w.textContent = '✓ No motion-sickness or safety warnings.'; }
+    else { w.className = 'warn-box'; w.innerHTML = a.warnings.map(x => '<div>⚠ ' + escapeHtml(x) + '</div>').join(''); }
+  }
+  function escapeHtml(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+  function fitCanvas(c) {
+    const r = c.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr));
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    return dpr;
+  }
+
+  const LANES = [
+    ['Trauma', f => f.trauma, '#fb7185', 0, 1],
+    ['Offset X / Y', null, '#38bdf8', null, null],
+    ['Roll °', f => f.rollDeg, '#fbbf24', null, null],
+    ['Zoom Δ', f => f.zoomDelta, '#c084fc', null, null],
+    ['TimeScale', f => f.timeScale, '#e5e7eb', 0, 1],
+  ];
+
+  function drawLanes(ctx, W, H, frames, dpr, label) {
+    ctx.fillStyle = '#070b14'; ctx.fillRect(0, 0, W, H);
+    if (!frames || frames.length < 2) return;
+    const laneH = H / 5;
+    let offMax = 0.01, rollMax = 0.5, zoomMax = 0.01;
+    for (const f of frames) {
+      offMax = Math.max(offMax, Math.abs(f.offsetX), Math.abs(f.offsetY));
+      rollMax = Math.max(rollMax, Math.abs(f.rollDeg));
+      zoomMax = Math.max(zoomMax, Math.abs(f.zoomDelta));
+    }
+    for (let l = 0; l < 5; l++) {
+      const top = l * laneH;
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0, top + laneH); ctx.lineTo(W, top + laneH); ctx.stroke();
+      let lo, hi;
+      if (l === 0 || l === 4) { lo = 0; hi = 1; }
+      else if (l === 1) { lo = -offMax; hi = offMax; }
+      else if (l === 2) { lo = -rollMax; hi = rollMax; }
+      else { lo = -zoomMax; hi = zoomMax; }
+      if (lo < 0) {
+        const yz = top + laneH - 4 * dpr - ((0 - lo) / (hi - lo)) * (laneH - 8 * dpr);
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.setLineDash([3 * dpr, 4 * dpr]);
+        ctx.beginPath(); ctx.moveTo(0, yz); ctx.lineTo(W, yz); ctx.stroke(); ctx.setLineDash([]);
+      }
+      const series = l === 1 ? [[f => f.offsetX, '#38bdf8'], [f => f.offsetY, '#4ade80']] : [[LANES[l][1], LANES[l][2]]];
+      for (const [sel, col] of series) {
+        ctx.strokeStyle = col; ctx.lineWidth = 1.6 * dpr; ctx.beginPath();
+        for (let i = 0; i < frames.length; i++) {
+          const v = sel(frames[i]);
+          let t = (v - lo) / (hi - lo); t = t < 0 ? 0 : t > 1 ? 1 : t;
+          const x = (i / (frames.length - 1)) * W;
+          const y = top + laneH - 4 * dpr - t * (laneH - 8 * dpr);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      ctx.fillStyle = 'rgba(226,232,240,0.75)'; ctx.font = (10 * dpr) + 'px system-ui, sans-serif';
+      const nm = l === 1 ? 'Offset X (blue) / Y (green)  ±' + offMax.toFixed(2) : LANES[l][0] + (l === 2 ? '  ±' + rollMax.toFixed(1) : l === 3 ? '  ±' + zoomMax.toFixed(3) : '');
+      ctx.fillText(nm, 6 * dpr, top + 12 * dpr);
+    }
+    if (label) { ctx.fillStyle = 'rgba(148,163,184,0.8)'; ctx.textAlign = 'right'; ctx.fillText(label, W - 6 * dpr, 12 * dpr); ctx.textAlign = 'left'; }
+  }
+
+  function drawEnvelope() {
+    const c = $('#envelopeCanvas'); const dpr = fitCanvas(c);
+    drawLanes(c.getContext('2d'), c.width, c.height, state.sim.frames, dpr, 'simulated 3.0 s @120 Hz');
+  }
+
+  function drawScope() {
+    const c = $('#scopeCanvas'); const dpr = fitCanvas(c);
+    const h = state.history;
+    drawLanes(c.getContext('2d'), c.width, c.height, h.length >= 2 ? h : [C.idle(), C.idle()], dpr, 'live · last ' + (h.length / 60).toFixed(1) + ' s');
+    state.scopeFrames++;
+  }
+
+  // ---------- sandbox ----------
+  function hexToRgb(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
+    if (!m) return [255, 255, 255];
+    const n = parseInt(m[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+
+  function drawSandbox(dtReal) {
+    const c = $('#sandboxCanvas'); const dpr = fitCanvas(c);
+    const ctx = c.getContext('2d');
+    const W = c.width, H = c.height;
+    const o = state.out;
+    const ts = o.timeScale;
+    const sdt = dtReal * ts;
+    state.time += sdt;
+
+    // animate actors in scaled time (freeze during hitstop)
+    state.slash = Math.max(0, state.slash - sdt * 4);
+    state.dummyHit = Math.max(0, state.dummyHit - sdt * 3);
+    state.playerX += (0 - state.playerX) * Math.min(1, sdt * 8);
+    for (const p of state.particles) { p.x += p.vx * sdt; p.y += p.vy * sdt; p.vy += 420 * sdt; p.life -= sdt * 1.6; }
+    state.particles = state.particles.filter(p => p.life > 0);
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#05070d'; ctx.fillRect(0, 0, W, H);
+
+    const unit = Math.min(W, H * 1.6) / 800; // world units -> px
+    const shake = state.shakeEnabled;
+    const zoom = shake ? Math.max(0.2, 1 + o.zoomDelta) : 1;
+    ctx.save();
+    ctx.translate(W / 2, H / 2);
+    if (shake) {
+      ctx.rotate(o.rollDeg * Math.PI / 180);
+      ctx.scale(zoom, zoom);
+      ctx.translate(o.offsetX * 100 * unit, -o.offsetY * 100 * unit);
+    }
+    const S = 100 * unit; // 1 world unit = 100 px at base
+    drawWorld(ctx, W, H, S, unit);
+    ctx.restore();
+
+    // flash overlay
+    if (shake && o.flashAlpha > 0) {
+      const [r, g, b] = hexToRgb(o.flashColorHex);
+      ctx.fillStyle = 'rgba(' + r + ',' + g + ',' + b + ',' + Math.min(1, o.flashAlpha) + ')';
+      ctx.fillRect(0, 0, W, H);
+    }
+    // HUD
+    ctx.font = 'bold ' + (12 * dpr) + 'px system-ui, sans-serif';
+    ctx.fillStyle = 'rgba(226,232,240,0.9)';
+    ctx.fillText(state.preset.displayName || 'Custom', 12 * dpr, 20 * dpr);
+    ctx.font = (11 * dpr) + 'px system-ui, sans-serif';
+    ctx.fillStyle = 'rgba(148,163,184,0.9)';
+    ctx.fillText('Keys 1–8 presets · Space trigger · click arena to strike', 12 * dpr, 36 * dpr);
+    if (ts < 0.999) {
+      ctx.font = 'bold ' + (16 * dpr) + 'px system-ui, sans-serif';
+      ctx.fillStyle = '#fde68a'; ctx.textAlign = 'right';
+      ctx.fillText('HITSTOP  timeScale ' + ts.toFixed(2), W - 12 * dpr, 24 * dpr);
+      ctx.textAlign = 'left';
+    }
+    // trauma meter
+    const mw = 140 * dpr, mh = 8 * dpr, mx = W - mw - 12 * dpr, my = H - 20 * dpr;
+    ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(mx, my, mw, mh);
+    ctx.fillStyle = '#fb7185'; ctx.fillRect(mx, my, mw * Math.min(1, o.trauma), mh);
+    ctx.fillStyle = 'rgba(226,232,240,0.8)'; ctx.font = (10 * dpr) + 'px system-ui, sans-serif';
+    ctx.fillText('trauma ' + o.trauma.toFixed(2), mx, my - 4 * dpr);
+    state.sandboxFrames++;
+  }
+
+  function drawWorld(ctx, W, H, S, unit) {
+    // backdrop (oversized so shake never reveals edges)
+    const BW = W * 1.6, BH = H * 1.6;
+    const g = ctx.createLinearGradient(0, -BH / 2, 0, BH / 2);
+    g.addColorStop(0, '#111a33'); g.addColorStop(0.6, '#16213f'); g.addColorStop(1, '#0b1020');
+    ctx.fillStyle = g; ctx.fillRect(-BW / 2, -BH / 2, BW, BH);
+    // moon
+    ctx.fillStyle = 'rgba(226,232,240,0.12)'; ctx.beginPath(); ctx.arc(BW * 0.28, -BH * 0.28, 46 * unit, 0, Math.PI * 2); ctx.fill();
+    // distant pillars
+    ctx.fillStyle = 'rgba(30,41,72,0.9)';
+    for (let i = -6; i <= 6; i++) { const x = i * 130 * unit; ctx.fillRect(x, -BH * 0.1, 40 * unit, BH * 0.3); }
+    // floor grid in perspective-ish lines
+    const horizon = H * 0.12;
+    ctx.fillStyle = '#0d1528'; ctx.fillRect(-BW / 2, horizon, BW, BH);
+    ctx.strokeStyle = 'rgba(99,140,220,0.22)'; ctx.lineWidth = 1 * unit;
+    for (let i = 0; i < 12; i++) {
+      const y = horizon + Math.pow(i / 11, 1.6) * (BH / 2 - horizon);
+      ctx.beginPath(); ctx.moveTo(-BW / 2, y); ctx.lineTo(BW / 2, y); ctx.stroke();
+    }
+    for (let i = -14; i <= 14; i++) {
+      ctx.beginPath(); ctx.moveTo(i * 40 * unit, horizon); ctx.lineTo(i * 150 * unit, BH / 2); ctx.stroke();
+    }
+    const ground = H * 0.26;
+    // shadows
+    const px = -W * 0.18 + state.playerX * 30 * unit, dx = W * 0.16;
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.beginPath(); ctx.ellipse(px, ground + 4 * unit, 34 * unit, 8 * unit, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(dx, ground + 4 * unit, 40 * unit, 9 * unit, 0, 0, Math.PI * 2); ctx.fill();
+    // player
+    ctx.save(); ctx.translate(px, ground);
+    ctx.fillStyle = '#38bdf8'; ctx.fillRect(-16 * unit, -70 * unit, 32 * unit, 50 * unit);
+    ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.arc(0, -84 * unit, 15 * unit, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0ea5e9'; ctx.fillRect(-14 * unit, -22 * unit, 11 * unit, 22 * unit); ctx.fillRect(3 * unit, -22 * unit, 11 * unit, 22 * unit);
+    // sword
+    ctx.save(); ctx.translate(14 * unit, -52 * unit);
+    const ang = -0.9 + (1 - state.slash) * 1.6;
+    ctx.rotate(state.slash > 0 ? ang : 0.5);
+    ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, -4 * unit, 62 * unit, 7 * unit);
+    ctx.fillStyle = '#f59e0b'; ctx.fillRect(-4 * unit, -8 * unit, 6 * unit, 15 * unit);
+    ctx.restore();
+    if (state.slash > 0.2) {
+      ctx.strokeStyle = 'rgba(255,255,255,' + (state.slash * 0.9) + ')'; ctx.lineWidth = 5 * unit;
+      ctx.beginPath(); ctx.arc(30 * unit, -50 * unit, 70 * unit, -1.3, 0.6); ctx.stroke();
+    }
+    ctx.restore();
+    // dummy
+    ctx.save(); ctx.translate(dx + state.dummyHit * 10 * unit, ground);
+    ctx.rotate(state.dummyHit * 0.12);
+    ctx.fillStyle = '#7c4a2d'; ctx.fillRect(-6 * unit, -30 * unit, 12 * unit, 30 * unit);
+    ctx.fillStyle = state.dummyHit > 0.3 ? '#fca5a5' : '#d6a06b';
+    ctx.beginPath(); ctx.arc(0, -78 * unit, 20 * unit, 0, Math.PI * 2); ctx.fill();
+    ctx.fillRect(-26 * unit, -62 * unit, 52 * unit, 36 * unit);
+    ctx.fillStyle = '#92400e'; ctx.fillRect(-40 * unit, -56 * unit, 80 * unit, 9 * unit);
+    ctx.restore();
+    // particles
+    for (const p of state.particles) {
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.col;
+      ctx.fillRect(dx - 20 * unit + p.x * unit, ground - 60 * unit + p.y * unit, 5 * unit, 5 * unit);
+    }
+    ctx.globalAlpha = 1;
+    if (state.dummyHit > 0.5) {
+      ctx.fillStyle = 'rgba(255,240,180,' + state.dummyHit + ')';
+      ctx.font = 'bold ' + (22 * unit) + 'px system-ui, sans-serif';
+      ctx.fillText('HIT!', dx - 10 * unit, ground - 120 * unit - (1 - state.dummyHit) * 20 * unit);
+    }
+  }
+
+  function updateStats() {
+    const o = state.out;
+    const items = [['Triggers', state.triggers], ['Active impulses', o.activeImpulseCount], ['Trauma', o.trauma.toFixed(3)], ['Offset X', o.offsetX.toFixed(3)], ['Offset Y', o.offsetY.toFixed(3)], ['Roll °', o.rollDeg.toFixed(2)], ['Zoom Δ', o.zoomDelta.toFixed(3)], ['TimeScale', o.timeScale.toFixed(3)], ['Flash', o.flashAlpha.toFixed(3)]];
+    $('#liveStats').innerHTML = items.map(([k, v]) => '<div class="stat"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>').join('');
+  }
+
+  // ---------- export ----------
+  function exportText(tab) {
+    const p = state.preset;
+    switch (tab || state.exportTab) {
+      case 'json': return C.exportPresetsJson([p]);
+      case 'csv': return C.exportFramesCsv(state.sim.frames);
+      case 'cs': return C.exportCSharpSnippet(p);
+      case 'godot': return C.exportGodot(p);
+      case 'godotjson': return JSON.stringify(p, null, 2) + '\n';
+      default: return '';
+    }
+  }
+  function updateExport() {
+    const t = $('#exportText');
+    t.value = exportText();
+    $$('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === state.exportTab));
+  }
+  function download(name, text, mime) {
+    const blob = new Blob([text], { type: mime || 'text/plain' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  function safeName() { return String(state.preset.presetId || 'feel_preset').replace(/[^A-Za-z0-9_\-]/g, '_'); }
+
+  function importJsonText(txt) {
+    const r = C.importPresetsJson(txt);
+    if (!r.ok || r.presets.length === 0) { toast('Import failed: ' + (r.error || 'no presets')); return false; }
+    state.preset = r.presets[0]; state.presetIndex = -1; syncPresetButtons();
+    buildEditor(); refresh();
+    toast('Imported ' + r.presets.length + ' preset(s)');
+    return true;
+  }
+
+  // ---------- loop ----------
+  let last = performance.now();
+  let statTimer = 0;
+  function frame(now) {
+    let dt = (now - last) / 1000; last = now;
+    if (!(dt > 0)) dt = 0;
+    if (dt > 0.1) dt = 0.1;
+    if (state.autoDemo) {
+      state.autoTimer = (state.autoTimer || 0) + dt;
+      if (state.autoTimer > 1.4) { state.autoTimer = 0; state.autoIdx = ((state.autoIdx || 0) + 1) % (LITE ? LITE_UNLOCKED : 8); state.preset = Object.assign({}, PRESETS[state.autoIdx]); state.presetIndex = state.autoIdx; buildEditor(); refresh(); syncPresetButtons(); trigger(); }
+    }
+    state.out = state.mixer.tick(dt);
+    state.history.push(state.out);
+    while (state.history.length > 240) state.history.shift();
+    drawSandbox(dt);
+    drawScope();
+    statTimer += dt;
+    if (statTimer > 0.1) { statTimer = 0; updateStats(); }
+    requestAnimationFrame(frame);
+  }
+
+  function init() {
+    buildPresetButtons();
+    buildEditor();
+    refresh();
+    $('#btnTrigger').addEventListener('click', () => trigger());
+    $('#btnReset').addEventListener('click', () => { state.mixer.reset(); state.history = []; state.out = C.idle(); updateStats(); });
+    $('#btnShake').addEventListener('change', e => { state.shakeEnabled = e.target.checked; });
+    $('#sandboxCanvas').addEventListener('pointerdown', () => trigger());
+    $$('.tab').forEach(b => b.addEventListener('click', () => {
+      if (b.classList.contains('locked')) { toast('This export is available in CameraFeel Pro'); return; }
+      state.exportTab = b.dataset.tab; updateExport();
+    }));
+    const dl = $('#btnDownload');
+    if (dl) dl.addEventListener('click', () => {
+      const ext = { json: 'json', csv: 'csv', cs: 'cs.txt', godot: 'tres', godotjson: 'json' }[state.exportTab];
+      download(safeName() + (state.exportTab === 'csv' ? '_envelope' : '') + '.' + ext, exportText());
+    });
+    $('#btnCopy').addEventListener('click', () => {
+      const t = $('#exportText'); t.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      if (!ok && navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(t.value).catch(() => {}); ok = true; }
+      toast(ok ? 'Copied to clipboard' : 'Select the text and copy manually');
+    });
+    const imp = $('#importFile');
+    if (imp) imp.addEventListener('change', e => {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      const rd = new FileReader(); rd.onload = () => importJsonText(String(rd.result)); rd.readAsText(f);
+      imp.value = '';
+    });
+    const expAll = $('#btnExportAll');
+    if (expAll) expAll.addEventListener('click', () => download('camerafeel_presets.json', C.exportPresetsJson(PRESETS), 'application/json'));
+    window.addEventListener('keydown', e => {
+      const tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.code === 'Space') { e.preventDefault(); trigger(); }
+      else if (/^Digit[1-8]$/.test(e.code)) selectPreset(parseInt(e.code.slice(5), 10) - 1);
+    });
+    window.addEventListener('resize', () => { drawEnvelope(); });
+    updateStats();
+    requestAnimationFrame(frame);
+    document.body.dataset.ready = '1';
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+</body>
+</html>
